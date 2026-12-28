@@ -3,7 +3,6 @@ node('maven_build_server') {
     // Set environment variables
     env.DOCKER_HUB_CREDENTIALS = 'dockerhub-token'
     env.DOCKER_HUB_USERNAME = 'ilyass10devops'
-    env.DOCKER_HUB_PASSWORD = credentials('dockerhub-token')
     env.IMAGE_NAME = "${env.DOCKER_HUB_USERNAME}/webapp-project"
     env.K8S_NAMESPACE = 'default'
     env.K8S_DEPLOYMENT_NAME = 'webapp-project'
@@ -188,11 +187,13 @@ node('maven_build_server') {
                     '
                 """
                 sh """
-                   # scp -i /tmp/ansible_key -o StrictHostKeyChecking=no /tmp/kube/config ${ANSIBLE_USER}@${ANSIBLE_SERVER}:/tmp/kube/config
+                    scp -p -i /tmp/ansible_key -o StrictHostKeyChecking=no /tmp/kube/config ${ANSIBLE_USER}@${ANSIBLE_SERVER}:/tmp/kubeconfig-${BUILD_NUMBER}
                 """
                 sh """
                     ssh -i /tmp/ansible_key -o StrictHostKeyChecking=no ${ANSIBLE_USER}@${ANSIBLE_SERVER} '
+                        trap "rm -f /tmp/kubeconfig-${BUILD_NUMBER}" EXIT
                         ansible-playbook -i ${INVENTORY_FILE} \\
+                            -e kubeconfig_src=/tmp/kubeconfig-${BUILD_NUMBER} \\
                             -e docker_image=${IMAGE_NAME}:${BUILD_NUMBER} \\
                             -e k8s_namespace=${K8S_NAMESPACE} \\
                             -e deployment_name=${K8S_DEPLOYMENT_NAME} \\
