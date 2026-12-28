@@ -10,7 +10,7 @@
     
     - name: Copy kubeconfig from Ansible server
       copy:
-        src: /tmp/kube/config
+        src: "{{ kubeconfig_src | default('/tmp/kube/config') }}"
         dest: /tmp/kube/config
         mode: '0600'
     
@@ -37,7 +37,7 @@
               - name: webapp-container
                 image: {{ docker_image }}
                 ports:
-                - containerPort: 8080
+                - containerPort: 8084
         EOF
 
     # ====================================================
@@ -62,7 +62,7 @@
             app: webapp
           ports:
           - port: 80
-            targetPort: 8080
+            targetPort: 8084
             nodePort: 30080
         EOF
 

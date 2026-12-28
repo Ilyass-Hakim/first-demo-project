@@ -61,7 +61,7 @@ To run this pipeline, the following credentials must be configured in Jenkins:
 
 | Credential ID | Type | Description |
 | :--- | :--- | :--- |
-| `dockerhub-token` | Secret Text | Docker Hub API token/password. |
+| `dockerhub-token` | Username with password | Docker Hub username, with an access token as the password. |
 | `ansible-ssh-key-id` | SSH Key | Private key to access the Ansible server. |
 | `working-kubeconfig` | Secret File | Kubeconfig file for K8s cluster access. |
 | `DEFECTDOJO_TOKEN` | Secret Text | API Key for DefectDojo. |
