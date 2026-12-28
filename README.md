@@ -65,6 +65,7 @@ To run this pipeline, the following credentials must be configured in Jenkins:
 | `ansible-ssh-key-id` | SSH Key | Private key to access the Ansible server. |
 | `working-kubeconfig` | Secret File | Kubeconfig file for K8s cluster access. |
 | `DEFECTDOJO_TOKEN` | Secret Text | API Key for DefectDojo. |
+| `nvd-api-key` | Secret Text | NVD API key, used by OWASP Dependency Check to update its database. |
 | `sonarqube-server-credentials`| SSH Key | Access to the SonarQube scan host. |
 
 ### Ports Mapping

@@ -1,4 +1,14 @@
 ---
+# Ansible skips a play that matches no host and still succeeds
+- hosts: localhost
+  connection: local
+  gather_facts: no
+  tasks:
+    - name: Check that the inventory contains centos_nodes
+      assert:
+        that: groups.get('centos_nodes', []) | length > 0
+        fail_msg: "No host in the centos_nodes group, check the inventory file"
+
 - hosts: centos_nodes
   become: yes
   tasks:

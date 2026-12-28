@@ -12,7 +12,7 @@ node('maven_build_server') {
     env.KUBECONFIG_CREDENTIAL = 'working-kubeconfig'
     env.REPO_URL = 'https://github.com/Ilyass-Hakim/first-demo-project.git'
     env.ANSIBLE_BASE_DIR = '/home/ansible/ansible/'
-    env.INVENTORY_FILE = "${env.ANSIBLE_BASE_DIR}/inventories/hosts.yml"
+    env.INVENTORY_FILE = '/etc/ansible/hosts'
     env.PLAYBOOK_FILE = "${env.ANSIBLE_BASE_DIR}/first-demo-project/kubernetes-deployment.yml"
 
 
@@ -84,7 +84,7 @@ node('maven_build_server') {
         
         stage('SonarQube Analysis') {
             withSonarQubeEnv('sq1') {
-                sh 'mvn sonar:sonar'
+                sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:4.0.0.4121:sonar'
             }
         }
 
@@ -106,21 +106,23 @@ node('maven_build_server') {
 
         
          stage('OWASP Dependency Check') {
-            sh '''
-                mkdir -p $WORKSPACE/owasp-reports
-                docker run --rm \
-                    -v $WORKSPACE:/src \
-                    -v /opt/owasp-data:/usr/share/dependency-check/data \
-                    -v $WORKSPACE/owasp-reports:/reports \
-                    --user $(id -u):$(id -g) \
-                    owasp/dependency-check:10.0.3 \
-                    --scan /src \
-                    --format ALL \
-                    --out /reports \
-                    --project "jenkins-build" \
-                    --disableOssIndex true \
-                    --noupdate
-            '''
+            withCredentials([string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')]) {
+                sh '''
+                    mkdir -p $WORKSPACE/owasp-reports
+                    docker run --rm \
+                        -v $WORKSPACE:/src \
+                        -v /opt/owasp-data:/usr/share/dependency-check/data \
+                        -v $WORKSPACE/owasp-reports:/reports \
+                        --user $(id -u):$(id -g) \
+                        owasp/dependency-check:12.2.1 \
+                        --scan /src \
+                        --format ALL \
+                        --out /reports \
+                        --project "jenkins-build" \
+                        --disableOssIndex true \
+                        --nvdApiKey "$NVD_API_KEY"
+                '''
+            }
             archiveArtifacts artifacts: 'owasp-reports/dependency-check-report.*', fingerprint: true
         }
 
